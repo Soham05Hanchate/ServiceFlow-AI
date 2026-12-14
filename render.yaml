@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: serviceflow-ai-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    disk:
+      name: serviceflow-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/serviceflow.db
+      - key: DEMO_MODE
+        value: true
+      - key: ADMIN_DEMO_TOKEN
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
