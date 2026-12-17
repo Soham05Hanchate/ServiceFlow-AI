@@ -1,4 +1,7 @@
 # ServiceFlow AI
+#LOGIN CREDENTIALS
+ADMIN EMAIL: admin@gmail.com
+PASSWORD: admin1234567
 
 ServiceFlow AI is a full-stack booking and technician dispatch prototype for home-service businesses. Customers can request a service in natural language, see real SQLite-backed availability and price estimates, select a technician slot, and submit a request. An administrator separately approves the booking and its confirmation draft before a database-only mock send.
 
