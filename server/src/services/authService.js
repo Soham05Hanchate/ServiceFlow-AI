@@ -37,12 +37,24 @@ export async function login(email, password) {
   return { token, user: { id: user.id, email: user.email }, expiresAt: expires };
 }
 
+export function createDemoSession() {
+  const user = db.prepare('SELECT id,email FROM admin_users ORDER BY id LIMIT 1').get();
+  if (!user) return null;
+  const token = `demo_${randomBytes(32).toString('base64url')}`;
+  const created = now();
+  const expires = new Date(Date.now() + SESSION_HOURS * 3600000).toISOString();
+  db.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').run(created);
+  db.prepare('INSERT INTO admin_sessions(user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?)')
+    .run(user.id, hashToken(token), expires, created);
+  return { token, user: { id: user.id, email: 'demo@serviceflow.local', demo: true }, expiresAt: expires };
+}
+
 export function findSession(token) {
   if (!token) return null;
   const row = db.prepare(`SELECT u.id,u.email,s.expires_at FROM admin_sessions s
     JOIN admin_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`)
     .get(hashToken(token), now());
-  return row ? { id: row.id, email: row.email, expiresAt: row.expires_at } : null;
+  return row ? { id: row.id, email: row.email, expiresAt: row.expires_at, isDemo: token.startsWith('demo_') } : null;
 }
 
 export function logout(token) {
