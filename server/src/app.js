@@ -11,7 +11,12 @@ import { createBooking, listBookings, updateBookingStatus, getBookingDetails, re
 import { createDemoSession, findSession, login, logout } from './services/authService.js';
 
 export const app=express();
-app.use(cors({origin:config.frontendUrl.split(',').map(v=>v.trim()),credentials:false}));
+const productionFrontendOrigins=[
+ 'https://client-soham05hanchates-projects.vercel.app',
+ 'https://client-13z5dndwo-soham05hanchates-projects.vercel.app'
+];
+const allowedFrontendOrigins=[...new Set([...config.frontendUrl.split(',').map(v=>v.trim()).filter(Boolean),...productionFrontendOrigins])];
+app.use(cors({origin:allowedFrontendOrigins,credentials:false}));
 app.use(express.json({limit:'256kb'}));
 export const sanitizeDemo=(value,key='')=>{if(Array.isArray(value))return value.map(item=>sanitizeDemo(item));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,sanitizeDemo(v,k)]));if(['customer_name','customer','customerName'].includes(key))return 'Demo customer';if(['customer_phone','phone'].includes(key))return '';if(key==='email')return 'demo@serviceflow.local';if(key==='description')return 'Sample demo request';if(key==='content')return 'Sample demo message';if(key==='title'&&typeof value==='string')return `${value.split(' · ')[0]} · Demo customer`;return value;};
 export const demoRequestAllowed=(method,path)=>method==='GET'||(method==='POST'&&path==='/auth/logout');
